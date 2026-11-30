@@ -1,28 +1,89 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bengaluru Ride Demo</title>
-<link rel="stylesheet" href="/static/style.css">
-<script defer src="/static/chat.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073c35">
+  <title>Skyppy Ride Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/chat.js"></script>
 </head>
 <body>
-<main>
-<header><div><h1>Bengaluru Ride Demo</h1><p>Simulated bookings · Demonstration fares</p></div><button id="reset" type="button">Reset</button></header>
-<div class="layout">
-<section class="chat" aria-label="Ride booking chat">
-<div id="messages" role="log" aria-live="polite"><p class="bot">Hi! Tell me where you’re going, when you’d like to leave, and whether you want a cab or an auto.</p></div>
-<div id="status" role="status"></div>
-<div class="examples" aria-label="Example requests">
-<button type="button" data-example="Need a cab from Whitefield to MG Road at 6 pm.">Complete request</button>
-<button type="button" data-example="I need a cab from Whitefield at 7 pm.">Request without a drop-off</button>
-<button id="confirm" type="button" hidden>Confirm simulation</button>
-</div>
-<form><label for="message" class="sr">Your message</label><input id="message" maxlength="500" placeholder="Type a message" autocomplete="off" required><button type="submit">Send</button></form>
-</section>
-<aside><h2>Extracted JSON</h2><pre id="extracted">—</pre><h2>Current ride details</h2><pre id="details">—</pre></aside>
-</div>
-</main>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="car" viewBox="0 0 24 24"><path d="m5 11 1.5-4.2A2.7 2.7 0 0 1 9 5h6a2.7 2.7 0 0 1 2.5 1.8L19 11M5 11h14a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2Zm0 6v2m14-2v2M7 14h.01M17 14h.01"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></symbol>
+    <symbol id="send-icon" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
+    <symbol id="code-icon" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-14-4 18"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="delivered" viewBox="0 0 24 24"><path d="m2 12 4 4L16 6m-5 9 1 1L22 6"/></symbol>
+  </svg>
+  <main class="workspace">
+    <section class="chat" aria-label="Ride booking chat">
+      <header class="chat-header">
+        <span class="avatar">
+          <svg class="icon" aria-hidden="true"><use href="#car"/></svg>
+          <span class="online-dot"></span>
+        </span>
+        <div class="identity">
+          <h1>Skyppy Ride Assistant</h1>
+          <div class="header-meta">
+            <span class="online-label">Online</span>
+            <span class="ai-label"><svg class="icon" aria-hidden="true"><use href="#spark"/></svg> AI-powered booking</span>
+          </div>
+        </div>
+        <button id="reset" class="reset" type="button" title="Reset conversation">
+          <svg class="icon" aria-hidden="true"><use href="#reset-icon"/></svg><span>Reset</span>
+        </button>
+      </header>
+      <div id="timeline" class="timeline" tabindex="0" aria-label="Conversation history">
+        <div class="day-marker">Today</div>
+        <div id="messages" class="messages" role="log" aria-label="Messages" aria-live="polite">
+          <article class="bubble bot">
+            <p><strong>Hi! Where are you headed?</strong></p>
+            <p>Tell me your pickup, destination and time for a cab or auto ride in Bengaluru. I’ll show a demo fare for you to review.</p>
+            <div class="quick-actions" aria-label="Example messages">
+              <button type="button" data-example="Need a cab from Whitefield to MG Road at 6 pm.">Cab to MG Road</button>
+              <button type="button" data-example="I need a cab from Whitefield at 7 pm.">Pickup from Whitefield</button>
+            </div>
+            <div class="message-meta"><time id="welcome-time"></time></div>
+          </article>
+        </div>
+        <div id="typing" class="typing bubble bot" role="status" hidden>
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> Skyppy is typing
+        </div>
+      </div>
+      <div class="composer">
+        <p id="edit-hint" class="edit-hint" role="status" hidden>Tell me which detail to change, for example “Change pickup to Indiranagar.”</p>
+        <form id="composer-form">
+          <label for="message" class="sr">Your message</label>
+          <input id="message" maxlength="500" placeholder="Type a message…" autocomplete="off" required>
+          <button id="send" class="send" type="submit" aria-label="Send message"><svg class="icon" aria-hidden="true"><use href="#send-icon"/></svg></button>
+        </form>
+        <p class="composer-note">Simulation only · No real rides are booked</p>
+      </div>
+    </section>
+    <aside class="inspector" aria-label="Developer inspector">
+      <details id="inspector" open>
+        <summary>
+          <span class="inspector-icon"><svg class="icon" aria-hidden="true"><use href="#code-icon"/></svg></span>
+          <span><strong>Developer inspector</strong><small>Extraction and session state</small></span>
+          <svg class="icon chevron" aria-hidden="true"><use href="#chevron"/></svg>
+        </summary>
+        <div class="inspector-body">
+          <section class="json-panel" aria-labelledby="extracted-heading">
+            <div class="panel-heading"><h2 id="extracted-heading">Extracted JSON</h2><button type="button" data-copy="extracted" aria-label="Copy extracted JSON">Copy</button></div>
+            <pre id="extracted" tabindex="0">null</pre>
+          </section>
+          <section class="json-panel" aria-labelledby="details-heading">
+            <div class="panel-heading"><h2 id="details-heading">Current ride details</h2><button type="button" data-copy="details" aria-label="Copy current ride details JSON">Copy</button></div>
+            <pre id="details" tabindex="0">null</pre>
+          </section>
+          <p id="copy-status" class="sr" role="status"></p>
+        </div>
+      </details>
+    </aside>
+  </main>
 </body>
 </html>
