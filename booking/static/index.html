@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bengaluru Ride Demo</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/chat.js"></script>
+</head>
+<body>
+<main>
+<header><div><h1>Bengaluru Ride Demo</h1><p>Simulated bookings · Demonstration fares</p></div><button id="reset" type="button">Reset</button></header>
+<div class="layout">
+<section class="chat" aria-label="Ride booking chat">
+<div id="messages" role="log" aria-live="polite"><p class="bot">Hi! Tell me where you’re going, when you’d like to leave, and whether you want a cab or an auto.</p></div>
+<div id="status" role="status"></div>
+<div class="examples" aria-label="Example requests">
+<button type="button" data-example="Need a cab from Whitefield to MG Road at 6 pm.">Complete request</button>
+<button type="button" data-example="I need a cab from Whitefield at 7 pm.">Request without a drop-off</button>
+<button id="confirm" type="button" hidden>Confirm simulation</button>
+</div>
+<form><label for="message" class="sr">Your message</label><input id="message" maxlength="500" placeholder="Type a message" autocomplete="off" required><button type="submit">Send</button></form>
+</section>
+<aside><h2>Extracted JSON</h2><pre id="extracted">—</pre><h2>Current ride details</h2><pre id="details">—</pre></aside>
+</div>
+</main>
+</body>
+</html>
